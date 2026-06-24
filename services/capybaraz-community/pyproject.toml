@@ -1,0 +1,49 @@
+[project]
+name = "CapybaraZ-Community"
+version = "0.1.0"
+description = "Community engagement and social features microservice for biohacking.ai"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "sqlmodel>=0.0.16",
+    "alembic>=1.13",
+    "psycopg2-binary>=2.9",
+    "asyncpg>=0.29",
+    "redis>=5.0",
+    "firebase-admin>=6.0.0",
+    "pydantic[email]>=2.0",
+    "pydantic-settings>=2.2",
+]
+
+[project.optional-dependencies]
+dev = ["ruff", "mypy", "pytest", "pytest-asyncio", "pytest-cov"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+markers = ["integration: marks tests requiring a real database (deselect with -m 'not integration')"]
+addopts = "--cov=application --cov=domain --cov=infrastructure --cov=presentation --cov-report=term-missing --cov-fail-under=80 -m 'not integration'"
+
+[tool.coverage.report]
+omit = [
+    "*/tests/*",
+    "infrastructure/repositories/*",
+    "infrastructure/cache.py",
+    "infrastructure/database.py",
+    "infrastructure/jobs/*",
+    "presentation/routers/*",
+    "presentation/schemas/*",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.mypy]
+strict = true
+
+[tool.setuptools.packages.find]
+include = ["application*", "domain*", "infrastructure*", "presentation*"]

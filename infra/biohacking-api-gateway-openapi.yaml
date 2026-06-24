@@ -1,0 +1,260 @@
+openapi: 3.0.3
+info:
+  title: Biohacking.ai API Gateway
+  version: 1.0.0
+  description: Public API specification for Biohacking.ai Cloud Run microservices via Google API Gateway.
+
+servers:
+  - url: https://api.biohacking.ai
+
+components:
+  securitySchemes:
+    firebaseAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      x-google-issuer: https://securetoken.google.com/YOUR_FIREBASE_PROJECT_ID
+      x-google-jwks_uri: https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com
+      x-google-audiences: YOUR_FIREBASE_PROJECT_ID
+
+  responses:
+    Ok:
+      description: OK
+    Created:
+      description: Created
+    NoContent:
+      description: No content
+    BadRequest:
+      description: Bad request
+    Unauthorized:
+      description: Unauthorized
+    NotFound:
+      description: Not found
+    ServerError:
+      description: Internal server error
+
+security:
+  - firebaseAuth: []
+
+paths:
+  /healthz:
+    get:
+      operationId: gatewayHealthCheck
+      security: []  
+      x-google-backend:
+        address: https://BIOHACKING_HEALTH_CLOUD_RUN_URL
+        path_translation: APPEND_PATH_TO_ADDRESS
+      responses:
+        '200':
+          $ref: '#/components/responses/Ok'
+
+  /v1/tatiana/{path}:
+    parameters:
+      - name: path
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: tatianaGet
+      x-google-backend:
+        address: https://BIOHACKING_CONVERSATION_CLOUD_RUN_URL
+        path_translation: APPEND_PATH_TO_ADDRESS
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+    post:
+      operationId: tatianaPost
+      x-google-backend:
+        address: https://BIOHACKING_CONVERSATION_CLOUD_RUN_URL
+        path_translation: APPEND_PATH_TO_ADDRESS
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+
+  /v1/agents/{path}:
+    parameters:
+      - name: path
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: agentsGet
+      x-google-backend:
+        address: https://BIOHACKING_AGENTS_CLOUD_RUN_URL
+        path_translation: APPEND_PATH_TO_ADDRESS
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+    post:
+      operationId: agentsPost
+      x-google-backend:
+        address: https://BIOHACKING_AGENTS_CLOUD_RUN_URL
+        path_translation: APPEND_PATH_TO_ADDRESS
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+
+  /v1/today/{path}:
+    parameters:
+      - name: path
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: todayGet
+      x-google-backend:
+        address: https://BIOHACKING_HEALTH_CLOUD_RUN_URL
+        path_translation: APPEND_PATH_TO_ADDRESS
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+    post:
+      operationId: todayPost
+      x-google-backend:
+        address: https://BIOHACKING_HEALTH_CLOUD_RUN_URL
+        path_translation: APPEND_PATH_TO_ADDRESS
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+
+  /v1/health/{path}:
+    parameters:
+      - name: path
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: healthGet
+      x-google-backend:
+        address: https://BIOHACKING_HEALTH_CLOUD_RUN_URL
+        path_translation: APPEND_PATH_TO_ADDRESS
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+    post:
+      operationId: healthPost
+      x-google-backend:
+        address: https://BIOHACKING_HEALTH_CLOUD_RUN_URL
+        path_translation: APPEND_PATH_TO_ADDRESS
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+
+  /v1/clinical/{path}:
+    parameters:
+      - name: path
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: clinicalGet
+      x-google-backend:
+        address: https://BIOHACKING_CLINICAL_CLOUD_RUN_URL
+        path_translation: APPEND_PATH_TO_ADDRESS
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+    post:
+      operationId: clinicalPost
+      x-google-backend:
+        address: https://BIOHACKING_CLINICAL_CLOUD_RUN_URL
+        path_translation: APPEND_PATH_TO_ADDRESS
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+
+  /v1/lifestyle/{path}:
+    parameters:
+      - name: path
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: lifestyleGet
+      x-google-backend:
+        address: https://BIOHACKING_LIFESTYLE_CLOUD_RUN_URL
+        path_translation: APPEND_PATH_TO_ADDRESS
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+    post:
+      operationId: lifestylePost
+      x-google-backend:
+        address: https://BIOHACKING_LIFESTYLE_CLOUD_RUN_URL
+        path_translation: APPEND_PATH_TO_ADDRESS
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+
+  /v1/documents/{path}:
+    parameters:
+      - name: path
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: documentsGet
+      x-google-backend:
+        address: https://BIOHACKING_DOCUMENTS_CLOUD_RUN_URL
+        path_translation: APPEND_PATH_TO_ADDRESS
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+    post:
+      operationId: documentsPost
+      x-google-backend:
+        address: https://BIOHACKING_DOCUMENTS_CLOUD_RUN_URL
+        path_translation: APPEND_PATH_TO_ADDRESS
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+
+  /v1/community/{path}:
+    parameters:
+      - name: path
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: communityGet
+      x-google-backend:
+        address: https://BIOHACKING_COMMUNITY_CLOUD_RUN_URL
+        path_translation: APPEND_PATH_TO_ADDRESS
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+    post:
+      operationId: communityPost
+      x-google-backend:
+        address: https://BIOHACKING_COMMUNITY_CLOUD_RUN_URL
+        path_translation: APPEND_PATH_TO_ADDRESS
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+
+  /v1/billing/{path}:
+    parameters:
+      - name: path
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: billingGet
+      x-google-backend:
+        address: https://BIOHACKING_FINANCE_CLOUD_RUN_URL
+        path_translation: APPEND_PATH_TO_ADDRESS
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+    post:
+      operationId: billingPost
+      x-google-backend:
+        address: https://BIOHACKING_FINANCE_CLOUD_RUN_URL
+        path_translation: APPEND_PATH_TO_ADDRESS
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+
+  /v1/providers/{path}:
+    parameters:
+      - name: path
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: providersGet
+      x-google-backend:
+        address: https://BIOHACKING_PROVIDER_CLOUD_RUN_URL
+        path_translation: APPEND_PATH_TO_ADDRESS
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+    post:
+      operationId: providersPost
+      x-google-backend:
+        address: https://BIOHACKING_PROVIDER_CLOUD_RUN_URL
+        path_translation: APPEND_PATH_TO_ADDRESS
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }

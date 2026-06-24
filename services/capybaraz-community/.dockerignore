@@ -1,0 +1,11 @@
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/.venv
+**/.env
+**/node_modules
+apps/
+infra/
+docs/
+contracts/
+# exclude other services

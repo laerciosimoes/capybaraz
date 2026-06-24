@@ -1,0 +1,631 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# biohacking.ai — Microservices Stack
+#
+# Quick start:
+#   cp .env.example .env && docker compose up -d
+#
+# Profiles:
+#   (none)     → infrastructure + all microservices
+#   --profile full    → + Next.js web frontend
+#   --profile legacy  → + legacy monolith (services/api) for migration
+# ─────────────────────────────────────────────────────────────────────────────
+
+x-service-defaults: &service-defaults
+  restart: unless-stopped
+  networks:
+    - biohacking
+
+x-healthcheck-http: &healthcheck-http
+  interval: 120s
+  timeout: 10s
+  retries: 3
+  start_period: 15s
+
+services:
+
+  # ════════════════════════════════════════════════════════════════════════════
+  # Infrastructure
+  # ════════════════════════════════════════════════════════════════════════════
+
+  db:
+    <<: *service-defaults
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: biohacking
+      POSTGRES_PASSWORD: biohacking
+      POSTGRES_DB: biohacking_auth
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U biohacking"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    <<: *service-defaults
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  gateway:
+    <<: *service-defaults
+    image: nginx:1.25-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      biohacking-health:
+        condition: service_started
+      biohacking-finance:
+        condition: service_started
+      biohacking-lifestyle:
+        condition: service_started
+      biohacking-clinical:
+        condition: service_started
+      biohacking-documents:
+        condition: service_started
+      biohacking-provider:
+        condition: service_started
+      biohacking-tatiana:
+        condition: service_started
+      biohacking-agents:
+        condition: service_started
+      capybaraz-community:
+        condition: service_started
+      biohacking-llm-gateway:
+        condition: service_started
+      biohacking-events:
+        condition: service_started
+      biohacking-ehr:
+        condition: service_started
+      biohacking-ingestion:
+        condition: service_started
+      biohacking-clinical-nlp:
+        condition: service_started
+      biohacking-consent:
+        condition: service_started
+      biohacking-privacy:
+        condition: service_started
+      biohacking-llm-context:
+        condition: service_started
+      biohacking-orchestrator:
+        condition: service_started
+
+  # ════════════════════════════════════════════════════════════════════════════
+  # Phase 1 — Foundation
+  # ════════════════════════════════════════════════════════════════════════════
+
+  biohacking-health:
+    <<: *service-defaults
+    build:
+      context: services/biohacking-health
+      dockerfile: Dockerfile
+      target: development # <--- Crucial: Tells Compose to stop at the development stage
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://biohacking:biohacking@db:5432/biohacking_health
+      FIREBASE_SERVICE_ACCOUNT_KEY: ${FIREBASE_SERVICE_ACCOUNT_KEY:-{}}
+      PORT: 8002
+    ports:
+      - "8002:8002"
+    volumes:
+      - ./services/biohacking-health:/app
+      - /app/.venv
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8002/health')\""]
+      <<: *healthcheck-http
+
+  biohacking-finance:
+    <<: *service-defaults
+    build:
+      context: services/biohacking-finance
+      dockerfile: Dockerfile
+      target: development # <--- Crucial: Tells Compose to stop at the development stage  
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://biohacking:biohacking@db:5432/biohacking_finance
+      FIREBASE_SERVICE_ACCOUNT_KEY: ${FIREBASE_SERVICE_ACCOUNT_KEY:-{}}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      PORT: 8003
+    ports:
+      - "8003:8003"
+    volumes:
+      - ./services/biohacking-finance:/app
+      - /app/.venv
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8003/health')\""]
+      <<: *healthcheck-http
+
+  biohacking-lifestyle:
+    <<: *service-defaults
+    build:
+      context: services/biohacking-lifestyle
+      dockerfile: Dockerfile
+      target: development # <--- Crucial: Tells Compose to stop at the development stage
+    depends_on:
+      db:
+        condition: service_healthy
+    
+    environment:
+      DATABASE_URL: postgresql://biohacking:biohacking@db:5432/biohacking_lifestyle
+      FIREBASE_SERVICE_ACCOUNT_KEY: ${FIREBASE_SERVICE_ACCOUNT_KEY:-{}}
+      PORT: 8004
+    ports:
+      - "8004:8004"
+    volumes:
+      - ./services/biohacking-lifestyle:/app
+      - /app/.venv
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8004/health')\""]
+      <<: *healthcheck-http
+
+  biohacking-clinical:
+    <<: *service-defaults
+    build:
+      context: services/biohacking-clinical
+      dockerfile: Dockerfile
+      target: development # <--- Crucial: Tells Compose to stop at the development stage
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://biohacking:biohacking@db:5432/biohacking_clinical
+      FIREBASE_SERVICE_ACCOUNT_KEY: ${FIREBASE_SERVICE_ACCOUNT_KEY:-{}}
+      PORT: 8005
+    ports:
+      - "8005:8005"
+    volumes:
+      - ./services/biohacking-clinical:/app
+      - /app/.venv
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8005/health')\""]
+      <<: *healthcheck-http
+
+  biohacking-documents:
+    <<: *service-defaults
+    build:
+      context: services/biohacking-documents
+      dockerfile: Dockerfile
+      target: development # <--- Crucial: Tells Compose to stop at the development stage
+    depends_on:
+      db:
+        condition: service_healthy
+ 
+    environment:
+      DATABASE_URL: postgresql://biohacking:biohacking@db:5432/biohacking_documents
+      FIREBASE_SERVICE_ACCOUNT_KEY: ${FIREBASE_SERVICE_ACCOUNT_KEY:-{}}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      PORT: 8006
+    ports:
+      - "8006:8006"
+    volumes:
+      - ./services/biohacking-documents:/app
+      - /app/.venv
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8006/health')\""]
+      <<: *healthcheck-http
+
+  biohacking-provider:
+    <<: *service-defaults
+    build:
+      context: services/biohacking-provider
+      dockerfile: Dockerfile
+      target: development # <--- Crucial: Tells Compose to stop at the development stage
+    depends_on:
+      db:
+        condition: service_healthy
+ 
+    environment:
+      DATABASE_URL: postgresql://biohacking:biohacking@db:5432/biohacking_provider
+      FIREBASE_SERVICE_ACCOUNT_KEY: ${FIREBASE_SERVICE_ACCOUNT_KEY:-{}}
+      PORT: 8007
+    ports:
+      - "8007:8007"
+    volumes:
+      - ./services/biohacking-provider:/app
+      - /app/.venv
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8007/health')\""]
+      <<: *healthcheck-http
+
+  biohacking-tatiana:
+    <<: *service-defaults
+    build:
+      context: services/biohacking-tatiana
+      dockerfile: Dockerfile
+      target: development
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://biohacking:biohacking@db:5432/biohacking_conversation
+      FIREBASE_SERVICE_ACCOUNT_KEY: ${FIREBASE_SERVICE_ACCOUNT_KEY:-{}}
+      REDIS_URL: redis://redis:6379
+      PORT: 8009
+    ports:
+      - "8009:8009"
+    volumes:
+      - ./services/biohacking-tatiana:/app
+      - /app/.venv
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8009/health')\""]
+      <<: *healthcheck-http
+
+  biohacking-agents:
+    <<: *service-defaults
+    build:
+      context: services/biohacking-agents
+      dockerfile: Dockerfile
+      target: development # <--- Crucial: Tells Compose to stop at the development stage
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://biohacking:biohacking@db:5432/biohacking_agents
+      FIREBASE_SERVICE_ACCOUNT_KEY: ${FIREBASE_SERVICE_ACCOUNT_KEY:-{}}
+      REDIS_URL: redis://redis:6379
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      HEALTH_SERVICE_URL: http://biohacking-health:8002
+      LIFESTYLE_SERVICE_URL: http://biohacking-lifestyle:8004
+      PORT: 8010
+    ports:
+      - "8010:8010"
+    volumes:
+      - ./services/biohacking-agents:/app
+      - /app/.venv
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8010/health')\""]
+      <<: *healthcheck-http
+
+  # ════════════════════════════════════════════════════════════════════════════
+  # Capybaraz — social health network (:8011)
+  # ════════════════════════════════════════════════════════════════════════════
+
+  capybaraz-community:
+    <<: *service-defaults
+    build:
+      context: services/capybaraz-community
+      dockerfile: Dockerfile
+      target: development # <--- Crucial: Tells Compose to stop at the development stage
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      biohacking-finance:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://biohacking:biohacking@db:5432/biohacking_capybaraz
+      FIREBASE_SERVICE_ACCOUNT_KEY: ${FIREBASE_SERVICE_ACCOUNT_KEY:-{}}
+      FINANCE_SERVICE_URL: http://biohacking-finance:8003
+      REDIS_URL: redis://redis:6379/1
+      LGPD_EXPORT_BUCKET: ${CAPYBARAZ_LGPD_EXPORT_BUCKET:-capybaraz-lgpd-exports}
+      PORT: 8011
+    ports:
+      - "8011:8011"
+    volumes:
+      - ./services/capybaraz-community:/app
+      - /app/.venv
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8011/health')\""]
+      <<: *healthcheck-http
+
+  # ════════════════════════════════════════════════════════════════════════════
+  # LLM Gateway — single abstraction layer for all LLM providers (:8012)
+  # ════════════════════════════════════════════════════════════════════════════
+
+  biohacking-llm-gateway:
+    <<: *service-defaults
+    build:
+      context: services/biohacking-llm-gateway
+      dockerfile: Dockerfile
+      target: development
+    environment:
+      PORT: 8012
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-key}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      QWEN_API_KEY: ${QWEN_API_KEY:-}
+      MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-}
+    ports:
+      - "8012:8012"
+    volumes:
+      - ./services/biohacking-llm-gateway:/app
+      - /app/.venv
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8012/health')\""]
+      <<: *healthcheck-http
+
+  # ════════════════════════════════════════════════════════════════════════════
+  # Events — append-only domain event store (:8013)
+  # ════════════════════════════════════════════════════════════════════════════
+
+  biohacking-events:
+    <<: *service-defaults
+    build:
+      context: services/biohacking-events
+      dockerfile: Dockerfile
+      target: development
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://biohacking:biohacking@db:5432/biohacking_events
+      FIREBASE_SERVICE_ACCOUNT_KEY: ${FIREBASE_SERVICE_ACCOUNT_KEY:-{}}
+      PORT: 8013
+    ports:
+      - "8013:8013"
+    volumes:
+      - ./services/biohacking-events:/app
+      - /app/.venv
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8013/health')\""]
+      <<: *healthcheck-http
+
+  # ════════════════════════════════════════════════════════════════════════════
+  # FHIR-First EHR Ingestion Pipeline (spec 003) — :8014 – :8019
+  # ════════════════════════════════════════════════════════════════════════════
+
+  biohacking-ehr:
+    <<: *service-defaults
+    build:
+      context: services/biohacking-ehr
+      dockerfile: Dockerfile
+      target: development
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://biohacking:biohacking@db:5432/biohacking_ehr
+      FIREBASE_SERVICE_ACCOUNT_KEY: ${FIREBASE_SERVICE_ACCOUNT_KEY:-{}}
+      CONSENT_SERVICE_URL: http://biohacking-consent:8017
+      PRIVACY_SERVICE_URL: http://biohacking-privacy:8018
+      INTERNAL_SCHEDULER_KEY: ${INTERNAL_SCHEDULER_KEY:-dev-internal-scheduler-key}
+      PORT: 8014
+    ports:
+      - "8014:8014"
+    volumes:
+      - ./services/biohacking-ehr:/app
+      - /app/.venv
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8014/health')\""]
+      <<: *healthcheck-http
+
+  biohacking-ingestion:
+    <<: *service-defaults
+    build:
+      context: services/biohacking-ingestion
+      dockerfile: Dockerfile
+      target: development
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://biohacking:biohacking@db:5432/biohacking_ingestion
+      FIREBASE_SERVICE_ACCOUNT_KEY: ${FIREBASE_SERVICE_ACCOUNT_KEY:-{}}
+      EHR_SERVICE_URL: http://biohacking-ehr:8014
+      CONSENT_SERVICE_URL: http://biohacking-consent:8017
+      PRIVACY_SERVICE_URL: http://biohacking-privacy:8018
+      NLP_SERVICE_URL: http://biohacking-clinical-nlp:8016
+      PUBSUB_TOPIC_INGESTION: ${PUBSUB_TOPIC_INGESTION:-projects/local/topics/biohacking-ingestion-retry}
+      PUBSUB_EMULATOR_HOST: ${PUBSUB_EMULATOR_HOST:-}
+      PORT: 8015
+    ports:
+      - "8015:8015"
+    volumes:
+      - ./services/biohacking-ingestion:/app
+      - /app/.venv
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8015/health')\""]
+      <<: *healthcheck-http
+
+  biohacking-clinical-nlp:
+    <<: *service-defaults
+    build:
+      context: services/biohacking-clinical-nlp
+      dockerfile: Dockerfile
+      target: development
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://biohacking:biohacking@db:5432/biohacking_nlp
+      FIREBASE_SERVICE_ACCOUNT_KEY: ${FIREBASE_SERVICE_ACCOUNT_KEY:-{}}
+      EHR_SERVICE_URL: http://biohacking-ehr:8014
+      CONSENT_SERVICE_URL: http://biohacking-consent:8017
+      LLM_GATEWAY_URL: http://biohacking-llm-gateway:8012
+      LLM_GATEWAY_INTERNAL_KEY: ${INTERNAL_API_KEY:-dev-internal-key}
+      DEFAULT_LOCAL_MODEL: ${DEFAULT_LOCAL_MODEL:-llama3:8b-instruct}
+      DEFAULT_EXTERNAL_MODEL: ${DEFAULT_EXTERNAL_MODEL:-gemini-1.5-flash}
+      PORT: 8016
+    ports:
+      - "8016:8016"
+    volumes:
+      - ./services/biohacking-clinical-nlp:/app
+      - /app/.venv
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8016/health')\""]
+      <<: *healthcheck-http
+
+  biohacking-consent:
+    <<: *service-defaults
+    build:
+      context: services/biohacking-consent
+      dockerfile: Dockerfile
+      target: development
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://biohacking:biohacking@db:5432/biohacking_consent
+      FIREBASE_SERVICE_ACCOUNT_KEY: ${FIREBASE_SERVICE_ACCOUNT_KEY:-{}}
+      PORT: 8017
+    ports:
+      - "8017:8017"
+    volumes:
+      - ./services/biohacking-consent:/app
+      - /app/.venv
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8017/health')\""]
+      <<: *healthcheck-http
+
+  biohacking-privacy:
+    <<: *service-defaults
+    build:
+      context: services/biohacking-privacy
+      dockerfile: Dockerfile
+      target: development
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://biohacking:biohacking@db:5432/biohacking_audit
+      FIREBASE_SERVICE_ACCOUNT_KEY: ${FIREBASE_SERVICE_ACCOUNT_KEY:-{}}
+      EHR_SERVICE_URL: http://biohacking-ehr:8014
+      PORT: 8018
+    ports:
+      - "8018:8018"
+    volumes:
+      - ./services/biohacking-privacy:/app
+      - /app/.venv
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8018/health')\""]
+      <<: *healthcheck-http
+
+  biohacking-llm-context:
+    <<: *service-defaults
+    build:
+      context: services/biohacking-llm-context
+      dockerfile: Dockerfile
+      target: development
+    environment:
+      FIREBASE_SERVICE_ACCOUNT_KEY: ${FIREBASE_SERVICE_ACCOUNT_KEY:-{}}
+      EHR_SERVICE_URL: http://biohacking-ehr:8014
+      CONSENT_SERVICE_URL: http://biohacking-consent:8017
+      PRIVACY_SERVICE_URL: http://biohacking-privacy:8018
+      LLM_GATEWAY_URL: http://biohacking-llm-gateway:8012
+      LLM_GATEWAY_INTERNAL_KEY: ${INTERNAL_API_KEY:-dev-internal-key}
+      PORT: 8019
+    ports:
+      - "8019:8019"
+    volumes:
+      - ./services/biohacking-llm-context:/app
+      - /app/.venv
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8019/health')\""]
+      <<: *healthcheck-http
+
+  biohacking-orchestrator:
+    <<: *service-defaults
+    build:
+      context: services/biohacking-orchestrator
+      dockerfile: Dockerfile
+      target: development
+    depends_on:
+      db:
+        condition: service_healthy
+      biohacking-agents:
+        condition: service_started
+      biohacking-health:
+        condition: service_started
+      biohacking-lifestyle:
+        condition: service_started
+      biohacking-clinical:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgresql+asyncpg://biohacking:biohacking@db:5432/biohacking_orchestrator
+      FIREBASE_SERVICE_ACCOUNT_KEY: ${FIREBASE_SERVICE_ACCOUNT_KEY:-{}}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      AGENTS_SERVICE_URL: http://biohacking-agents:8010
+      HEALTH_SERVICE_URL: http://biohacking-health:8002
+      LIFESTYLE_SERVICE_URL: http://biohacking-lifestyle:8004
+      CLINICAL_SERVICE_URL: http://biohacking-clinical:8005
+      PORT: 8020
+    ports:
+      - "8020:8020"
+    volumes:
+      - ./services/biohacking-orchestrator:/app
+      - /app/.venv
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8020/health')\""]
+      <<: *healthcheck-http
+
+  # ════════════════════════════════════════════════════════════════════════════
+  # Frontend — docker compose --profile full up
+  # ════════════════════════════════════════════════════════════════════════════
+
+  web:
+    <<: *service-defaults
+    build:
+      context: apps/biohacking-web
+      dockerfile: Dockerfile
+      target: development # <--- Crucial: Tells Compose to stop at the development stage
+    profiles:
+      - full
+    depends_on:
+      - gateway
+    environment:
+      API_URL: http://localhost/api/v1
+      NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:3000}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:-dev-secret-change-in-production}
+      PORT: 3000
+      WATCHPACK_POLLING: "true" # <--- Forces Next.js to catch file changes inside a Docker volume reliably    
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./apps/biohacking-web:/app
+      - /app/node_modules 
+      - /app/.next
+  capybaraz-web:
+    <<: *service-defaults
+    build:
+      context: apps/capybaraz-web
+      dockerfile: Dockerfile
+      target: development # <--- Crucial: Tells Compose to stop at the development stage
+    profiles:
+      - full
+    depends_on:
+      - gateway
+    environment:
+      API_URL: http://localhost/api/v1
+      NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:3000}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:-dev-secret-change-in-production}
+      PORT: 3001
+      WATCHPACK_POLLING: "true" # <--- Forces Next.js to catch file changes inside a Docker volume reliably
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./apps/capybaraz-web:/app
+      - /app/node_modules 
+      - /app/.next
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+networks:
+  biohacking:
+    driver: bridge
+
+volumes:
+  postgres_data:

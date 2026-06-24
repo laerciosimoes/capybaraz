@@ -1,0 +1,191 @@
+{
+  "app": {
+    "name": "Capybaraz",
+    "tagline": "Sua rede de saúde"
+  },
+  "landing": {
+    "hero": {
+      "subtitle": "Tire dúvidas com profissionais verificados, compartilhe experiências e cuide da sua saúde em comunidade.",
+      "ctaProfessional": "Sou profissional de saúde"
+    },
+    "forUsers": {
+      "title": "Para quem cuida da saúde",
+      "benefit1": "Faça perguntas e receba respostas de profissionais verificados",
+      "benefit2": "Compartilhe dicas e experiências de bem-estar com a comunidade",
+      "benefit3": "Acesse conteúdo de saúde confiável, criado por especialistas"
+    },
+    "forProfessionals": {
+      "title": "Para profissionais de saúde",
+      "benefit1": "Responda perguntas e seja encontrado por potenciais pacientes",
+      "benefit2": "Receba leads qualificados direto no seu painel",
+      "benefit3": "Anuncie seus serviços, produtos e consultas de telemedicina"
+    },
+    "howItWorks": {
+      "usersTitle": "Como funciona para você",
+      "usersStep1": "Crie sua conta gratuita",
+      "usersStep2": "Poste sua dúvida ou dica de saúde",
+      "usersStep3": "Receba orientações de profissionais verificados",
+      "professionalsTitle": "Como funciona para profissionais",
+      "professionalsStep1": "Cadastre-se como profissional de saúde",
+      "professionalsStep2": "Assine um plano e seja verificado pela equipe",
+      "professionalsStep3": "Responda perguntas e receba leads automaticamente"
+    },
+    "plans": {
+      "title": "Planos para profissionais",
+      "subtitle": "Escolha o plano ideal para o seu perfil e comece a gerar leads hoje.",
+      "cta": "Ver todos os planos",
+      "starter": {
+        "name": "Starter",
+        "leads": "10 leads/ciclo",
+        "announcements": "2 anúncios/ciclo",
+        "highlight": "Para começar"
+      },
+      "pro": {
+        "name": "Pro",
+        "leads": "30 leads/ciclo",
+        "announcements": "10 anúncios/ciclo",
+        "highlight": "Mais popular"
+      },
+      "clinic": {
+        "name": "Clínica",
+        "leads": "Leads ilimitados",
+        "announcements": "Anúncios ilimitados",
+        "highlight": "Para clínicas"
+      }
+    },
+    "trust": {
+      "title": "Seus dados protegidos pela LGPD",
+      "description": "A Capybaraz segue rigorosamente a Lei Geral de Proteção de Dados (Lei 13.709/2018). Coletamos apenas o necessário, com seu consentimento explícito, e você pode exportar ou excluir seus dados a qualquer momento.",
+      "badge1": "Consentimento explícito",
+      "badge2": "Portabilidade de dados",
+      "badge3": "Exclusão garantida",
+      "badge4": "DPO nomeado"
+    },
+    "finalCta": {
+      "title": "Faça parte da maior rede de saúde do Brasil",
+      "subtitle": "Junte-se a milhares de pessoas que já cuidam da saúde com ajuda de profissionais verificados.",
+      "button": "Criar conta gratuita"
+    },
+    "footer": {
+      "privacy": "Política de Privacidade",
+      "lgpd": "Proteção de Dados",
+      "contact": "Contato",
+      "dpo": "Encarregado de Dados (DPO)",
+      "rights": "Todos os direitos reservados."
+    }
+  },
+  "nav": {
+    "feed": "Feed",
+    "profile": "Perfil",
+    "professionals": "Profissionais",
+    "leads": "Leads",
+    "announcements": "Anúncios",
+    "admin": "Administração",
+    "privacy": "Política de Privacidade",
+    "logout": "Sair"
+  },
+  "auth": {
+    "login": "Entrar",
+    "register": "Cadastrar",
+    "email": "E-mail",
+    "password": "Senha",
+    "confirmPassword": "Confirmar senha",
+    "forgotPassword": "Esqueceu a senha?",
+    "loginTitle": "Bem-vindo de volta",
+    "registerTitle": "Criar conta gratuita",
+    "alreadyHaveAccount": "Já tem conta? Entrar",
+    "noAccount": "Não tem conta? Cadastre-se"
+  },
+  "feed": {
+    "preview": {
+      "title": "Comunidade de Saúde",
+      "subtitle": "Dicas, perguntas e respostas de profissionais de saúde",
+      "cta": "Cadastre-se para ver mais e participar",
+      "ctaButton": "Criar conta gratuita"
+    },
+    "empty": "Nenhuma publicação ainda. Seja o primeiro!",
+    "postQuestion": "Fazer uma pergunta",
+    "postTip": "Compartilhar uma dica",
+    "professionalBadge": "Orientação Profissional"
+  },
+  "post": {
+    "questionLabel": "Pergunta",
+    "tipLabel": "Dica",
+    "titlePlaceholder": "Título (opcional)",
+    "contentPlaceholder": "Descreva sua pergunta ou dica...",
+    "publish": "Publicar",
+    "like": "Curtir",
+    "comment": "Comentar",
+    "answer": "Responder",
+    "report": "Denunciar",
+    "likes": "{count, plural, =1 {1 curtida} other {{count} curtidas}}",
+    "comments": "{count, plural, =1 {1 comentário} other {{count} comentários}}",
+    "answers": "{count, plural, =1 {1 resposta} other {{count} respostas}}"
+  },
+  "professional": {
+    "register": "Tornar-se profissional",
+    "pending": "Aguardando verificação",
+    "verified": "Profissional verificado",
+    "subscribe": "Assinar plano",
+    "plans": {
+      "starter": "Starter",
+      "pro": "Pro",
+      "clinic": "Clínica"
+    },
+    "leads": {
+      "title": "Meus Leads",
+      "new": "Novo",
+      "viewed": "Visualizado",
+      "contacted": "Contactado",
+      "markContacted": "Marcar como contactado",
+      "quota": "Leads este ciclo: {used}/{limit}"
+    },
+    "announcements": {
+      "title": "Meus Anúncios",
+      "create": "Criar anúncio",
+      "types": {
+        "service": "Serviço",
+        "product": "Produto",
+        "telemedicine": "Telemedicina"
+      },
+      "badge": "Conteúdo Profissional",
+      "learnMore": "Saiba mais",
+      "quota": "Anúncios este ciclo: {used}/{limit}"
+    }
+  },
+  "lgpd": {
+    "title": "Proteção de Dados",
+    "consentTitle": "Seu consentimento é importante",
+    "consentDescription": "A Capybaraz coleta dados pessoais de saúde para fornecer os serviços da plataforma. Conforme a LGPD (Lei 13.709/2018), precisamos do seu consentimento explícito.",
+    "purposes": {
+      "platform_usage": "Operação da plataforma",
+      "health_data_processing": "Processamento de dados de saúde",
+      "lead_generation": "Compartilhamento como lead com profissionais",
+      "marketing_communications": "Comunicações de marketing"
+    },
+    "export": "Exportar meus dados",
+    "delete": "Excluir minha conta e dados",
+    "exportDescription": "Você receberá um arquivo com todos os seus dados em até 15 dias.",
+    "deleteDescription": "Sua conta e todos os seus dados serão excluídos em até 15 dias. Esta ação é irreversível.",
+    "requestSent": "Solicitação enviada. Prazo: {deadline}."
+  },
+  "admin": {
+    "professionals": {
+      "title": "Profissionais Pendentes",
+      "approve": "Aprovar",
+      "reject": "Rejeitar",
+      "rejectionReason": "Motivo da rejeição"
+    },
+    "reports": {
+      "title": "Denúncias",
+      "hide": "Ocultar conteúdo",
+      "dismiss": "Descartar"
+    }
+  },
+  "errors": {
+    "generic": "Algo deu errado. Tente novamente.",
+    "unauthorized": "Você precisa estar logado para realizar esta ação.",
+    "notFound": "Conteúdo não encontrado.",
+    "quotaExceeded": "Você atingiu o limite do seu plano para este ciclo."
+  }
+}
