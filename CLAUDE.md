@@ -32,7 +32,7 @@ services/
   biohacking-agents/     # :8010 — AI agent orchestration (LangGraph + OpenAI, Redis-backed)
   capybaraz-community/   # :8011 — Capybaraz social features (DB: biohacking_capybaraz)
 
-.specify/memory/DECISIONS.md  # ADR log — read before proposing architectural changes
+docs/DECISIONS.md            # ADR log — read before proposing architectural changes
 ```
 
 ---
@@ -274,12 +274,18 @@ Flutter 3.x + Riverpod 2.x. One class per file rule applies to Dart as well. Use
 
 ## ADR Log
 
-Architectural decisions are recorded in `.specify/memory/DECISIONS.md`. Read it before proposing architectural changes.
+Architectural decisions are recorded in `docs/DECISIONS.md`. Read it before proposing architectural changes.
 
 Do not suggest packages not found in `package.json`, `pyproject.toml`, or `pubspec.yaml`.
 
-<!-- SPECKIT START -->
-For additional context about technologies to be used, project structure,
-shell commands, and other important information, read the current plan
-at `specs/003-fhir-ehr-ingestion-pipeline/plan.md`.
-<!-- SPECKIT END -->
+---
+
+## Active Specification
+
+Feature work is planned under `specs/<NNN-feature-slug>/` (each directory holds a `plan.md` with feature-specific technologies, structure, and shell commands). CLAUDE.md intentionally never names a specific feature directory — that would go stale the moment the feature shipped or a teammate started the next one in a parallel worktree. Instead, resolve the active spec dynamically, in this order:
+
+1. **Explicit override** — if `.claude/state/active-spec` exists, its contents name the active spec directory (set/cleared via `/spec use <name>` / `/spec clear`).
+2. **Git branch** — if the current branch name matches, or is a prefix/suffix of, a directory name under `specs/`, use that spec.
+3. **Discovery** — if exactly one directory exists under `specs/`, use it. If several exist and neither of the above resolved one, ask the user which to use (or suggest `/spec use <name>`).
+
+Once resolved, read that spec's `plan.md` for feature-specific context before starting work. If no spec resolves and none is needed for the task, proceed without one.

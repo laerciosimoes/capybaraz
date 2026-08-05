@@ -1,0 +1,3 @@
+# Per-worktree local state (e.g. active spec override set via /spec use).
+# Never commit — each worktree/branch should resolve its own active spec.
+.claude/state/
