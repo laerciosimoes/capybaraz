@@ -14,22 +14,10 @@ Biohacking.AI is a **Ubiquitous Telehealth** platform — health as a continuous
 
 ```
 apps/
-  biohacking-web/      # Next.js 16 + TypeScript — primary web frontend (:3000)
   capybaraz-web/       # Next.js 16 + TypeScript — Capybaraz social health web (:3001)
-  android/             # Kotlin + Jetpack Compose — Biohacking.AI Android
-  ios/                 # Swift + SwiftUI — Biohacking.AI iOS
   capybaraz-mobile/    # Flutter 3.x + Riverpod 2.x — Capybaraz Android & iOS
 
 services/
-  biohacking-health/     # :8002 — health data
-  biohacking-finance/    # :8003 — Stripe billing
-  biohacking-lifestyle/  # :8004 — lifestyle tracking
-  biohacking-clinical/   # :8005 — clinical data
-  biohacking-documents/  # :8006 — document processing (OpenAI)
-  biohacking-provider/   # :8007 — provider management
-  biohacking-community/  # :8008 — community features
-  biohacking-conversation/ # :8009 — chat (Redis-backed)
-  biohacking-agents/     # :8010 — AI agent orchestration (LangGraph + OpenAI, Redis-backed)
   capybaraz-community/   # :8011 — Capybaraz social features (DB: biohacking_capybaraz)
 
 docs/DECISIONS.md            # ADR log — read before proposing architectural changes
@@ -47,53 +35,7 @@ docker compose up -d                   # infra + all microservices (nginx gatewa
 docker compose --profile full up -d    # + biohacking-web :3000 and capybaraz-web :3001
 ```
 
-### Frontend — biohacking-web (`apps/biohacking-web`)
-
-```bash
-cd apps/biohacking-web
-pnpm dev           # dev server :3000
-pnpm build         # production build
-pnpm lint          # ESLint
-pnpm test          # full E2E suite (Jest + jest-puppeteer)
-pnpm test -- tests/path/to/your.test.ts   # single test file
-```
-
-Tests are browser-based E2E via `jest-puppeteer`. Files must match `./tests/.*\.test\.ts$`.
-
-### Frontend — capybaraz-web (`apps/capybaraz-web`)
-
-```bash
-cd apps/capybaraz-web
-pnpm dev           # dev server :3001 (port 3000 may be taken by biohacking-web)
-pnpm build
-pnpm lint
-```
-
-### Mobile — capybaraz-mobile (`apps/capybaraz-mobile`)
-
-```bash
-cd apps/capybaraz-mobile
-flutter pub get
-flutter run          # requires a connected device or emulator
-flutter test
-```
-
-### Backend (per microservice)
-
-```bash
-cd services/biohacking-finance   # or any other service under services/
-uv sync                        # install deps from pyproject.toml + uv.lock (use uv, not pip)
-uvicorn main:app --reload      # dev server
-
-ruff check .                   # lint
-ruff format --check .          # format check
-mypy . --ignore-missing-imports
-pytest tests/ -v --tb=short
-alembic upgrade head           # run migrations
-```
-
-> **Important:** All services use `pyproject.toml` + `uv.lock`. Never use `pip install` or `requirements.txt`.
-> When adding a new service, always run `uv lock` to generate `uv.lock` before building the Docker image — the Dockerfile runs `uv sync --frozen` which requires it.
+See `apps/capybaraz-web/CLAUDE.md`, `apps/capybaraz-mobile/CLAUDE.md`, and `services/capybaraz-community/CLAUDE.md` for per-app/service commands.
 
 ---
 
@@ -167,20 +109,10 @@ shared/           # Cross-feature primitives: UI, hooks, utils, types
 
 | Service | Port | Database |
 |---|---|---|
-| biohacking-health | 8002 | biohacking_health |
-| biohacking-finance | 8003 | biohacking_finance |
-| biohacking-lifestyle | 8004 | biohacking_lifestyle |
-| biohacking-clinical | 8005 | biohacking_clinical |
-| biohacking-documents | 8006 | biohacking_documents |
-| biohacking-provider | 8007 | biohacking_provider |
-| biohacking-community | 8008 | biohacking_community |
-| biohacking-conversation | 8009 | biohacking_conversation |
-| biohacking-agents | 8010 | biohacking_agents |
 | capybaraz-community | 8011 | biohacking_capybaraz |
-| biohacking-web | 3000 | — (no DB) |
 | capybaraz-web | 3001 | — (no DB) |
 
-`biohacking-conversation`, `biohacking-agents`, and `capybaraz-community` require Redis (:6379).
+`capybaraz-community` requires Redis (:6379).
 
 ---
 
@@ -250,17 +182,9 @@ Shared across `biohacking-web` and `capybaraz-web`:
 - i18n in **biohacking-web**: `next-intl` with path-based routing. Locales: `pt`, `en` (default), `es`. Strings in `messages/{locale}.json`.
 - i18n in **capybaraz-web**: `next-intl` is installed but only `/pt/` locale is used. No switcher.
 
-### Mobile — Android (`apps/android/`)
-
-Kotlin + Jetpack Compose. Package: `com.hpcbrasil.biohacking`. ViewModels use manual factories (no Hilt). Navigation is state-based via sealed classes in `AppNavigation.kt` — no Navigation Compose library.
-
-### Mobile — iOS (`apps/ios/`)
-
-Swift + SwiftUI. Mirrors the hexagonal backend structure: `Domain/`, `Infrastructure/`, `Presentation/`, `UseCases/`, `CompositionRoot/`. Domain types are plain Swift — no SwiftUI, no Combine, no network imports.
-
 ### Mobile — Capybaraz (`apps/capybaraz-mobile/`)
 
-Flutter 3.x + Riverpod 2.x. One class per file rule applies to Dart as well. Use `StateNotifier` for state, `GoRouter` for navigation, `Dio` for HTTP. No BLoC.
+See `apps/capybaraz-mobile/CLAUDE.md`.
 
 ---
 
